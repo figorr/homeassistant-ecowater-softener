@@ -240,14 +240,11 @@ class EcowaterSensor(CoordinatorEntity[EcowaterDataCoordinator], SensorEntity):
     def device_info(self) -> DeviceInfo:
         """Return the device information."""
         device = self.coordinator.data
-        info = DeviceInfo(
+        return DeviceInfo(
             identifiers={(DOMAIN, self.coordinator.serial_number)},
             name=f"{MANUFACTURER} {self.coordinator.serial_number}",
             manufacturer=MANUFACTURER,
             serial_number=self.coordinator.serial_number,
+            model=device.model,
+            sw_version=device.software_version,
         )
-        if device.model:
-            info["model"] = device.model
-        if device.software_version:
-            info["sw_version"] = device.software_version
-        return info
