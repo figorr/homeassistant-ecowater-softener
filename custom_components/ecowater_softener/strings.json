@@ -120,6 +120,42 @@
       },
       "error_code": {
         "name": "Error Code"
+      },
+      "avg_daily_use_7d": {
+        "name": "Average Water Used (7 days)"
+      },
+      "power_outage_count": {
+        "name": "Power Outage Count"
+      },
+      "time_lost_events": {
+        "name": "Clock Loss Events"
+      },
+      "days_since_last_time_loss": {
+        "name": "Days Since Last Clock Loss"
+      },
+      "longest_rec_outage_mins": {
+        "name": "Longest Power Outage"
+      },
+      "operating_capacity_grains": {
+        "name": "Operating Capacity"
+      },
+      "max_days_between_recharges": {
+        "name": "Maximum Days Between Recharges"
+      },
+      "low_salt_trip_level_days": {
+        "name": "Low Salt Threshold"
+      },
+      "iron_level_ppm": {
+        "name": "Iron Level"
+      },
+      "flow_monitor_min_rate": {
+        "name": "Flow Monitor Minimum Rate"
+      },
+      "flow_monitor_trip_seconds": {
+        "name": "Flow Monitor Trip Time"
+      },
+      "service_reminder_months": {
+        "name": "Service Reminder Interval"
       }
     },
     "binary_sensor": {

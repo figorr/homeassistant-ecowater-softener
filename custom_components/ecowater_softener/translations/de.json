@@ -120,6 +120,42 @@
       },
       "error_code": {
         "name": "Fehlercode"
+      },
+      "avg_daily_use_7d": {
+        "name": "Durchschnittlicher Wasserverbrauch (7 Tage)"
+      },
+      "power_outage_count": {
+        "name": "Stromausfälle"
+      },
+      "time_lost_events": {
+        "name": "Uhrzeitverlust-Ereignisse"
+      },
+      "days_since_last_time_loss": {
+        "name": "Tage seit letztem Uhrzeitverlust"
+      },
+      "longest_rec_outage_mins": {
+        "name": "Längster Stromausfall"
+      },
+      "operating_capacity_grains": {
+        "name": "Betriebskapazität"
+      },
+      "max_days_between_recharges": {
+        "name": "Maximale Tage zwischen Regenerationen"
+      },
+      "low_salt_trip_level_days": {
+        "name": "Schwelle für Salz niedrig"
+      },
+      "iron_level_ppm": {
+        "name": "Eisenwert"
+      },
+      "flow_monitor_min_rate": {
+        "name": "Mindestdurchfluss der Durchflussüberwachung"
+      },
+      "flow_monitor_trip_seconds": {
+        "name": "Auslösezeit der Durchflussüberwachung"
+      },
+      "service_reminder_months": {
+        "name": "Wartungsintervall"
       }
     },
     "binary_sensor": {

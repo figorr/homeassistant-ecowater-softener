@@ -120,6 +120,42 @@
       },
       "error_code": {
         "name": "Codigo de Error"
+      },
+      "avg_daily_use_7d": {
+        "name": "Agua Consumida Media (7 dias)"
+      },
+      "power_outage_count": {
+        "name": "Cortes de Corriente"
+      },
+      "time_lost_events": {
+        "name": "Perdidas de Hora"
+      },
+      "days_since_last_time_loss": {
+        "name": "Dias desde la Ultima Perdida de Hora"
+      },
+      "longest_rec_outage_mins": {
+        "name": "Corte de Corriente Mas Largo"
+      },
+      "operating_capacity_grains": {
+        "name": "Capacidad Operativa"
+      },
+      "max_days_between_recharges": {
+        "name": "Maximo de Dias entre Recargas"
+      },
+      "low_salt_trip_level_days": {
+        "name": "Umbral de Sal Baja"
+      },
+      "iron_level_ppm": {
+        "name": "Nivel de Hierro"
+      },
+      "flow_monitor_min_rate": {
+        "name": "Caudal Minimo del Monitor"
+      },
+      "flow_monitor_trip_seconds": {
+        "name": "Tiempo de Disparo del Monitor"
+      },
+      "service_reminder_months": {
+        "name": "Intervalo de Mantenimiento"
       }
     },
     "binary_sensor": {
