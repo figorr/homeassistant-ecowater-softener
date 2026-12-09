@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: "en-US"
+
+reviews:
+  profile: "chill"
+  high_level_summary: true
+  poem: false
+  in_progress_fortune: false
+  sequence_diagrams: false
+  review_status: true
+  collapse_walkthrough: true
+
+  auto_review:
+    enabled: true
+    drafts: false
+
+  path_filters:
+    - "!**/__pycache__/**"
+    - "!**/*.pyc"
+    - "!**/.pytest_cache/**"
+    - "!**/.ruff_cache/**"
+    - "!**/*.lock"
+    - "!**/brand/**"
+    - "!images/**"
+
+  path_instructions:
+    - path: "custom_components/ecowater_softener/**/*.py"
+      instructions: |
+        Home Assistant custom integration (not HA Core). Focus on runtime and architectural issues that linters cannot detect. Do not repeat formatting, import order, quote style or line-length findings.
+        - Blocking work: flag `time.sleep`, `requests`, `open()`, `subprocess`, `urllib`, `socket` and `os.system` inside async code. Require `await hass.async_add_executor_job()` or an async client. The Ayla library is synchronous, so every call to it must go through the executor.
+        - Lifecycle: keep the coordinator in `entry.runtime_data`; unload with `async_unload_platforms` and `coordinator.async_shutdown()`. Do not reintroduce `hass.data` storage or per-poll logins.
+        - Coordinator: login once per config entry, use `ConfigEntryAuthFailed` for authentication errors (it starts reauth automatically) and `UpdateFailed` for the rest. Never swallow exceptions from `device.update()`.
+        - Reauth: `async_step_reauth` + `async_step_reauth_confirm`, validating the new password and using `async_update_reload_and_abort`. Keep `strings.json` and every translation in sync.
+        - Entities: only create a sensor when the device reports the required Ayla property (`device.has_property`); `status` and `last_api_call_successful` are always created. Do not suggest creating all sensors unconditionally.
+        - Stable IDs: do not change the unique ID format `ecowater_<serial>_<sensor key>` nor the config entry unique ID (the device serial number). Changing them breaks existing entity and device registries.
+        - `DeviceInfo` is a dataclass in Home Assistant 2026.12; pass fields to the constructor. Never assign keys like `info["model"]` (deprecated, removed in 2027.12).
+        - The removal of the `dateformat` option and the absence of an options flow are intentional; both were verified as unused.
+        - Logging: lazy formatting and never log credentials, tokens or the serial number at info level.
+    - path: "custom_components/ecowater_softener/manifest.json"
+      instructions: |
+        - Keys must stay alphabetically sorted after `domain` and `name`; hassfest fails otherwise.
+        - `requirements` must point to a version already published on PyPI: `ecowater-softener-test==<version>`. Flag version bumps that do not match a released library.
+        - `documentation`, `issue_tracker`, `codeowners`, `iot_class` and `categories` belong to this fork; keep them consistent.
+    - path: "custom_components/ecowater_softener/strings.json"
+      instructions: |
+        - Keep in sync with `translations/de.json`, `en.json`, `es.json` and `fr.json`: same keys, same placeholders (for example `{username}`), valid JSON.
+        - Flag leftover `dateformat` entries and user-visible text hardcoded in Python instead of the translation files.
+    - path: "custom_components/ecowater_softener/translations/**"
+      instructions: |
+        - All four languages must share the same structure and placeholders. Flag untranslated strings copied from English when a translation exists in the other files.
+    - path: ".github/workflows/**"
+      instructions: |
+        - Flag unpinned actions, excessive `permissions`, secret exposure in logs and shell injection in `run` blocks.
+
+  tools:
+    ruff:
+      enabled: true
+    yamllint:
+      enabled: true
+    actionlint:
+      enabled: true
+    gitleaks:
+      enabled: true
+    markdownlint:
+      enabled: false
+    pylint:
+      enabled: false
+    flake8:
+      enabled: false
+
+chat:
+  auto_reply: true
