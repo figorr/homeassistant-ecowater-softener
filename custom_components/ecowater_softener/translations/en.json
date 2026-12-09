@@ -4,10 +4,9 @@
       "user": {
         "data": {
           "username": "Username",
-          "password": "Password",
-          "dateformat": "Date Format"
+          "password": "Password"
         },
-        "description": "Enter your Ecowater credentials.\nThen pick the date format that your Ecowater device uses.",
+        "description": "Enter your Ecowater account credentials.",
         "title": "Login"
       },
       "device": {
@@ -16,17 +15,28 @@
         },
         "description": "Pick which Ecowater device to add.",
         "title": "Devices"
+      },
+      "reauth_confirm": {
+        "data": {
+          "password": "Password"
+        },
+        "description": "The password stored for {username} is no longer valid. Enter the new password.",
+        "title": "Reauthenticate"
       }
     },
     "error": {
-      "login_fail": "Failed to login. Double check your username and password."
+      "login_fail": "Failed to login. Double check your username and password.",
+      "cannot_connect": "Unable to connect to the Ecowater cloud.",
+      "unknown": "Unexpected error."
     },
     "abort": {
-      "no_available_devices": "No available devices to configure."
+      "no_available_devices": "No available devices to configure.",
+      "already_configured": "This device is already configured.",
+      "reauth_successful": "Reauthentication was successful."
     }
   },
   "entity": {
-    "sensor": {      
+    "sensor": {
       "water_available": {
         "name": "Water Available"
       },

@@ -1,4 +1,9 @@
 DOMAIN = "ecowater_softener"
+MANUFACTURER = "Ecowater"
+
+CONF_DEVICE_SERIAL_NUMBER = "device_serial_number"
+
+UPDATE_INTERVAL_MINUTES = 10
 
 MODEL = "model"
 SOFTWARE_VERSION = "software_version"
