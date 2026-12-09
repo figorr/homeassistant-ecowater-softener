@@ -84,6 +84,62 @@
       },
       "status": {
         "name": "État"
+      },
+      "total_water_used": {
+        "name": "Eau totale utilisée"
+      },
+      "capacity_remaining": {
+        "name": "Capacité restante"
+      },
+      "peak_water_flow": {
+        "name": "Débit maximal"
+      },
+      "recharge_time_remaining": {
+        "name": "Temps de régénération restant"
+      },
+      "valve_position": {
+        "name": "Position de la vanne"
+      },
+      "avg_days_between_recharges": {
+        "name": "Jours moyens entre régénérations"
+      },
+      "avg_salt_per_recharge": {
+        "name": "Sel moyen par régénération"
+      },
+      "total_salt_used": {
+        "name": "Sel total utilisé"
+      },
+      "total_recharges": {
+        "name": "Régénérations totales"
+      },
+      "rock_removed_since_recharge": {
+        "name": "Roche retirée depuis la régénération"
+      },
+      "days_in_operation": {
+        "name": "Jours de fonctionnement"
+      },
+      "error_code": {
+        "name": "Code d'erreur"
+      }
+    },
+    "binary_sensor": {
+      "low_salt_alert": {
+        "name": "Alerte sel bas"
+      },
+      "depletion_alert": {
+        "name": "Alerte d'épuisement"
+      },
+      "excessive_water_use_alert": {
+        "name": "Alerte consommation excessive"
+      },
+      "flow_monitor_alert": {
+        "name": "Alerte du moniteur de débit"
+      },
+      "service_reminder_alert": {
+        "name": "Rappel d'entretien"
+      },
+      "error_code_alert": {
+        "name": "Alerte code d'erreur"
       }
     }
   }

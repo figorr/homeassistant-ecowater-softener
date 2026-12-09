@@ -84,6 +84,62 @@
       },
       "status": {
         "name": "Estado"
+      },
+      "total_water_used": {
+        "name": "Agua Total Consumida"
+      },
+      "capacity_remaining": {
+        "name": "Capacidad Restante"
+      },
+      "peak_water_flow": {
+        "name": "Caudal Maximo"
+      },
+      "recharge_time_remaining": {
+        "name": "Tiempo de Recarga Restante"
+      },
+      "valve_position": {
+        "name": "Posicion de Valvula"
+      },
+      "avg_days_between_recharges": {
+        "name": "Dias Medios entre Recargas"
+      },
+      "avg_salt_per_recharge": {
+        "name": "Sal Media por Recarga"
+      },
+      "total_salt_used": {
+        "name": "Sal Total Consumida"
+      },
+      "total_recharges": {
+        "name": "Total de Recargas"
+      },
+      "rock_removed_since_recharge": {
+        "name": "Roca Retirada desde la Recarga"
+      },
+      "days_in_operation": {
+        "name": "Dias en Funcionamiento"
+      },
+      "error_code": {
+        "name": "Codigo de Error"
+      }
+    },
+    "binary_sensor": {
+      "low_salt_alert": {
+        "name": "Aviso de Sal Baja"
+      },
+      "depletion_alert": {
+        "name": "Aviso de Agotamiento"
+      },
+      "excessive_water_use_alert": {
+        "name": "Aviso de Consumo Excesivo"
+      },
+      "flow_monitor_alert": {
+        "name": "Aviso del Monitor de Flujo"
+      },
+      "service_reminder_alert": {
+        "name": "Recordatorio de Mantenimiento"
+      },
+      "error_code_alert": {
+        "name": "Aviso de Codigo de Error"
       }
     }
   }

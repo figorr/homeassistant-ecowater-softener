@@ -84,6 +84,62 @@
       },
       "status": {
         "name": "Zustand"
+      },
+      "total_water_used": {
+        "name": "Gesamtwasserverbrauch"
+      },
+      "capacity_remaining": {
+        "name": "Restkapazität"
+      },
+      "peak_water_flow": {
+        "name": "Spitzendurchfluss"
+      },
+      "recharge_time_remaining": {
+        "name": "Verbleibende Regenerationszeit"
+      },
+      "valve_position": {
+        "name": "Ventilposition"
+      },
+      "avg_days_between_recharges": {
+        "name": "Durchschnittliche Tage zwischen Regenerationen"
+      },
+      "avg_salt_per_recharge": {
+        "name": "Durchschnittliches Salz pro Regeneration"
+      },
+      "total_salt_used": {
+        "name": "Gesamtverbrauchtes Salz"
+      },
+      "total_recharges": {
+        "name": "Regenerationen gesamt"
+      },
+      "rock_removed_since_recharge": {
+        "name": "Seit Regeneration entfernter Stein"
+      },
+      "days_in_operation": {
+        "name": "Betriebstage"
+      },
+      "error_code": {
+        "name": "Fehlercode"
+      }
+    },
+    "binary_sensor": {
+      "low_salt_alert": {
+        "name": "Warnung: Salz niedrig"
+      },
+      "depletion_alert": {
+        "name": "Warnung: Erschöpfung"
+      },
+      "excessive_water_use_alert": {
+        "name": "Warnung: Übermäßiger Wasserverbrauch"
+      },
+      "flow_monitor_alert": {
+        "name": "Warnung: Durchflussüberwachung"
+      },
+      "service_reminder_alert": {
+        "name": "Wartungserinnerung"
+      },
+      "error_code_alert": {
+        "name": "Warnung: Fehlercode"
       }
     }
   }

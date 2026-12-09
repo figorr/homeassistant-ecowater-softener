@@ -13,53 +13,72 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.const import (
     PERCENTAGE,
+    EntityCategory,
     UnitOfMass,
     UnitOfTime,
     UnitOfVolume,
     UnitOfVolumeFlowRate,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.typing import StateType
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import EcowaterConfigEntry
 from .const import (
+    AVG_DAYS_BETWEEN_RECHARGES,
+    AVG_SALT_PER_RECHARGE,
+    CAPACITY_REMAINING,
     CURRENT_WATER_FLOW,
+    DAYS_IN_OPERATION,
     DAYS_SINCE_RECHARGE,
     DAYS_UNTIL_OUT_OF_SALT,
-    DOMAIN,
+    ERROR_CODE,
     LAST_API_CALL_SUCCESSFUL,
     LAST_RECHARGE,
-    MANUFACTURER,
     OUT_OF_SALT_ON,
+    PEAK_WATER_FLOW,
     RECHARGE_ENABLED,
     RECHARGE_STATUS,
+    RECHARGE_TIME_REMAINING,
     ROCK_REMOVED,
     ROCK_REMOVED_DAILY_AVERAGE,
+    ROCK_REMOVED_SINCE_RECHARGE,
     SALT_LEVEL_PERCENTAGE,
     SALT_TYPE,
     STATUS,
+    TOTAL_RECHARGES,
+    TOTAL_SALT_USED,
+    TOTAL_WATER_USED,
+    VALVE_POSITION,
     WATER_AVAILABLE,
     WATER_USAGE_DAILY_AVERAGE,
     WATER_USAGE_TODAY,
 )
 from .coordinator import EcowaterDataCoordinator
+from .entity import EcowaterEntity
 
 _LOGGER = logging.getLogger(__name__)
+
+TOTAL_WATER_USED_PROPERTIES = (
+    "total_water_used_gals",
+    "total_outlet_water_gals",
+    "water_counter_gals",
+)
 
 
 @dataclass(frozen=True, kw_only=True)
 class EcowaterSensorEntityDescription(SensorEntityDescription):
     """Describe an Ecowater sensor.
 
-    ``required_properties`` lists the raw Ayla properties that must be reported
-    by the device for the entity to be created. Sensors without them (``status``
-    and ``last_api_call_successful``) are always created.
+    ``required_properties`` lists the raw Ayla properties that must all be
+    reported by the device for the entity to be created.
+    ``required_any_properties`` lists alternatives: at least one of them must be
+    present. Sensors with neither (``status`` and ``last_api_call_successful``)
+    are always created.
     """
 
     required_properties: tuple[str, ...] = ()
+    required_any_properties: tuple[str, ...] = ()
 
 
 SENSOR_TYPES: tuple[EcowaterSensorEntityDescription, ...] = (
@@ -91,6 +110,23 @@ SENSOR_TYPES: tuple[EcowaterSensorEntityDescription, ...] = (
         required_properties=("avg_daily_use_gals",),
     ),
     EcowaterSensorEntityDescription(
+        key=TOTAL_WATER_USED,
+        translation_key="total_water_used",
+        icon="mdi:water-check",
+        device_class=SensorDeviceClass.WATER,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        native_unit_of_measurement=UnitOfVolume.GALLONS,
+        required_any_properties=TOTAL_WATER_USED_PROPERTIES,
+    ),
+    EcowaterSensorEntityDescription(
+        key=CAPACITY_REMAINING,
+        translation_key="capacity_remaining",
+        icon="mdi:water-percent",
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=PERCENTAGE,
+        required_properties=("capacity_remaining_percent",),
+    ),
+    EcowaterSensorEntityDescription(
         key=CURRENT_WATER_FLOW,
         translation_key="current_water_flow",
         icon="mdi:water",
@@ -98,6 +134,15 @@ SENSOR_TYPES: tuple[EcowaterSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfVolumeFlowRate.GALLONS_PER_MINUTE,
         required_properties=("current_water_flow_gpm",),
+    ),
+    EcowaterSensorEntityDescription(
+        key=PEAK_WATER_FLOW,
+        translation_key="peak_water_flow",
+        icon="mdi:water-outline",
+        device_class=SensorDeviceClass.VOLUME_FLOW_RATE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfVolumeFlowRate.GALLONS_PER_MINUTE,
+        required_properties=("peak_water_flow_gpm",),
     ),
     EcowaterSensorEntityDescription(
         key=SALT_LEVEL_PERCENTAGE,
@@ -154,6 +199,54 @@ SENSOR_TYPES: tuple[EcowaterSensorEntityDescription, ...] = (
         required_properties=("regen_status_enum",),
     ),
     EcowaterSensorEntityDescription(
+        key=RECHARGE_TIME_REMAINING,
+        translation_key="recharge_time_remaining",
+        icon="mdi:timer-sand",
+        device_class=SensorDeviceClass.DURATION,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        required_properties=("regen_time_rem_secs",),
+    ),
+    EcowaterSensorEntityDescription(
+        key=VALVE_POSITION,
+        translation_key="valve_position",
+        icon="mdi:valve",
+        required_properties=("current_valve_position_enum",),
+    ),
+    EcowaterSensorEntityDescription(
+        key=AVG_DAYS_BETWEEN_RECHARGES,
+        translation_key="avg_days_between_recharges",
+        icon="mdi:calendar-sync",
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfTime.DAYS,
+        required_properties=("avg_days_between_regens",),
+    ),
+    EcowaterSensorEntityDescription(
+        key=AVG_SALT_PER_RECHARGE,
+        translation_key="avg_salt_per_recharge",
+        icon="mdi:shaker-outline",
+        device_class=SensorDeviceClass.WEIGHT,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfMass.POUNDS,
+        required_properties=("avg_salt_per_regen_lbs",),
+    ),
+    EcowaterSensorEntityDescription(
+        key=TOTAL_SALT_USED,
+        translation_key="total_salt_used",
+        icon="mdi:shaker-outline",
+        device_class=SensorDeviceClass.WEIGHT,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        native_unit_of_measurement=UnitOfMass.POUNDS,
+        required_properties=("total_salt_use_lbs",),
+    ),
+    EcowaterSensorEntityDescription(
+        key=TOTAL_RECHARGES,
+        translation_key="total_recharges",
+        icon="mdi:counter",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        required_properties=("total_regens",),
+    ),
+    EcowaterSensorEntityDescription(
         key=ROCK_REMOVED,
         translation_key="rock_removed",
         icon="mdi:grain",
@@ -163,6 +256,15 @@ SENSOR_TYPES: tuple[EcowaterSensorEntityDescription, ...] = (
         required_properties=("total_rock_removed_lbs",),
     ),
     EcowaterSensorEntityDescription(
+        key=ROCK_REMOVED_SINCE_RECHARGE,
+        translation_key="rock_removed_since_recharge",
+        icon="mdi:grain",
+        device_class=SensorDeviceClass.WEIGHT,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfMass.POUNDS,
+        required_properties=("rock_removed_since_rech_lbs",),
+    ),
+    EcowaterSensorEntityDescription(
         key=ROCK_REMOVED_DAILY_AVERAGE,
         translation_key="rock_removed_daily_average",
         icon="mdi:grain",
@@ -170,6 +272,22 @@ SENSOR_TYPES: tuple[EcowaterSensorEntityDescription, ...] = (
         state_class=SensorStateClass.TOTAL,
         native_unit_of_measurement=UnitOfMass.POUNDS,
         required_properties=("daily_avg_rock_removed_lbs",),
+    ),
+    EcowaterSensorEntityDescription(
+        key=DAYS_IN_OPERATION,
+        translation_key="days_in_operation",
+        icon="mdi:calendar-clock",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        native_unit_of_measurement=UnitOfTime.DAYS,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        required_properties=("days_in_operation",),
+    ),
+    EcowaterSensorEntityDescription(
+        key=ERROR_CODE,
+        translation_key="error_code",
+        icon="mdi:alert-circle-outline",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        required_properties=("error_code",),
     ),
     EcowaterSensorEntityDescription(
         key=LAST_API_CALL_SUCCESSFUL,
@@ -185,6 +303,21 @@ SENSOR_TYPES: tuple[EcowaterSensorEntityDescription, ...] = (
 )
 
 
+def _is_supported(
+    device, description: EcowaterSensorEntityDescription
+) -> bool:
+    """Return True when the device reports everything the sensor needs."""
+    if any(
+        not device.has_property(name) for name in description.required_properties
+    ):
+        return False
+    if description.required_any_properties and not device.has_any_property(
+        *description.required_any_properties
+    ):
+        return False
+    return True
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: EcowaterConfigEntry,
@@ -196,16 +329,10 @@ async def async_setup_entry(
 
     entities: list[EcowaterSensor] = []
     for description in SENSOR_TYPES:
-        missing = [
-            name
-            for name in description.required_properties
-            if not device.has_property(name)
-        ]
-        if missing:
+        if not _is_supported(device, description):
             _LOGGER.debug(
-                "Not creating sensor %s: device does not report %s",
+                "Not creating sensor %s: the device does not report its properties",
                 description.key,
-                ", ".join(missing),
             )
             continue
         entities.append(EcowaterSensor(coordinator, description))
@@ -213,10 +340,9 @@ async def async_setup_entry(
     async_add_entities(entities)
 
 
-class EcowaterSensor(CoordinatorEntity[EcowaterDataCoordinator], SensorEntity):
+class EcowaterSensor(EcowaterEntity, SensorEntity):
     """Representation of an Ecowater sensor."""
 
-    _attr_has_entity_name = True
     entity_description: EcowaterSensorEntityDescription
 
     def __init__(
@@ -225,26 +351,10 @@ class EcowaterSensor(CoordinatorEntity[EcowaterDataCoordinator], SensorEntity):
         description: EcowaterSensorEntityDescription,
     ) -> None:
         """Initialize the sensor."""
-        super().__init__(coordinator)
+        super().__init__(coordinator, description.key)
         self.entity_description = description
-        self._attr_unique_id = (
-            f"ecowater_{coordinator.serial_number.lower()}_{description.key}"
-        )
 
     @property
     def native_value(self) -> StateType:
         """Return the current value of the sensor."""
         return getattr(self.coordinator.data, self.entity_description.key)
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return the device information."""
-        device = self.coordinator.data
-        return DeviceInfo(
-            identifiers={(DOMAIN, self.coordinator.serial_number)},
-            name=f"{MANUFACTURER} {self.coordinator.serial_number}",
-            manufacturer=MANUFACTURER,
-            serial_number=self.coordinator.serial_number,
-            model=device.model,
-            sw_version=device.software_version,
-        )

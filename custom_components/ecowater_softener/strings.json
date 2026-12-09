@@ -84,6 +84,62 @@
       },
       "status": {
         "name": "Status"
+      },
+      "total_water_used": {
+        "name": "Total Water Used"
+      },
+      "capacity_remaining": {
+        "name": "Remaining Capacity"
+      },
+      "peak_water_flow": {
+        "name": "Peak Water Flow"
+      },
+      "recharge_time_remaining": {
+        "name": "Regeneration Time Remaining"
+      },
+      "valve_position": {
+        "name": "Valve Position"
+      },
+      "avg_days_between_recharges": {
+        "name": "Average Days Between Recharges"
+      },
+      "avg_salt_per_recharge": {
+        "name": "Average Salt per Recharge"
+      },
+      "total_salt_used": {
+        "name": "Total Salt Used"
+      },
+      "total_recharges": {
+        "name": "Total Recharges"
+      },
+      "rock_removed_since_recharge": {
+        "name": "Rock Removed Since Recharge"
+      },
+      "days_in_operation": {
+        "name": "Days in Operation"
+      },
+      "error_code": {
+        "name": "Error Code"
+      }
+    },
+    "binary_sensor": {
+      "low_salt_alert": {
+        "name": "Low Salt Alert"
+      },
+      "depletion_alert": {
+        "name": "Depletion Alert"
+      },
+      "excessive_water_use_alert": {
+        "name": "Excessive Water Use Alert"
+      },
+      "flow_monitor_alert": {
+        "name": "Flow Monitor Alert"
+      },
+      "service_reminder_alert": {
+        "name": "Service Reminder"
+      },
+      "error_code_alert": {
+        "name": "Error Code Alert"
       }
     }
   }

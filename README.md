@@ -1,6 +1,6 @@
 [![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg?style=for-the-badge)](https://github.com/hacs/integration)
-[![Validate with HACS](https://img.shields.io/github/actions/workflow/status/barleybobs/homeassistant-ecowater-softener/validate-hacs.yml?label=Validate%20with%20HACS&style=for-the-badge)](https://github.com/barleybobs/homeassistant-ecowater-softener/actions)
-[![Validate with Hassfest](https://img.shields.io/github/actions/workflow/status/barleybobs/homeassistant-ecowater-softener/validate-with-hassfest.yml?label=Validate%20with%20Hassfest&style=for-the-badge)](https://github.com/barleybobs/homeassistant-ecowater-softener/actions)
+[![Validate with HACS](https://img.shields.io/github/actions/workflow/status/figorr/homeassistant-ecowater-softener/validate-hacs.yml?label=Validate%20with%20HACS&style=for-the-badge)](https://github.com/figorr/homeassistant-ecowater-softener/actions)
+[![Validate with Hassfest](https://img.shields.io/github/actions/workflow/status/figorr/homeassistant-ecowater-softener/validate-with-hassfest.yml?label=Validate%20with%20Hassfest&style=for-the-badge)](https://github.com/figorr/homeassistant-ecowater-softener/actions)
 
 # **v4.0.0 BREAKING CHANGES**
 **Entities have been removed and added in v4.0.0. You may have to remove your device from the integrations menu and re-add it.**
@@ -42,6 +42,11 @@ If the device is added successfully it should appear as shown.
 This device will then have the entities show below.
 
 ![Entities](images/sensors.png)
+
+The exact entity list depends on the properties your softener reports: sensors
+for values the device does not expose are not created. See the
+[full property catalogue](https://github.com/figorr/ecowater-softener/blob/main/docs/ayla-properties.md)
+for what the EcoWater API can return.
 
 ## Changing Units
 
