@@ -1,9 +1,9 @@
 {
   "domain": "ecowater_softener",
   "name": "Ecowater Softener",
+  "categories": ["water.water_treatment"],
   "codeowners": ["@figorr"],
   "config_flow": true,
-  "categories": ["water.water_treatment"],
   "dependencies": [],
   "documentation": "https://github.com/figorr/homeassistant-ecowater-softener",
   "iot_class": "cloud_polling",
