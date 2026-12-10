@@ -1,43 +1,54 @@
 request_update:
-  target:
-    device:
-      integration: ecowater_softener
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: ecowater_softener
 
 advance_valve:
-  target:
-    device:
-      integration: ecowater_softener
   fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: ecowater_softener
     confirm:
       required: true
       selector:
         boolean:
 
 reset_water_counter:
-  target:
-    device:
-      integration: ecowater_softener
   fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: ecowater_softener
     confirm:
       required: true
       selector:
         boolean:
 
 reset_peak_flow:
-  target:
-    device:
-      integration: ecowater_softener
   fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: ecowater_softener
     confirm:
       required: true
       selector:
         boolean:
 
 reset_error_code:
-  target:
-    device:
-      integration: ecowater_softener
   fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: ecowater_softener
     confirm:
       required: true
       selector:

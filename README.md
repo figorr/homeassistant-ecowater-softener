@@ -110,7 +110,8 @@ Entities are created only for the properties your device actually reports, so di
 
 ## Services
 
-The integration exposes the device commands as services. They target a device:
+The integration exposes the device commands as services. They take a device
+selector and the selected device must belong to this integration:
 
 | Service | Confirm | Description |
 |---|---|---|
@@ -130,9 +131,8 @@ name: Start regeneration
 tap_action:
   action: perform-action
   perform_action: ecowater_softener.advance_valve
-  target:
-    device_id: YOUR_DEVICE_ID
   data:
+    device_id: YOUR_DEVICE_ID
     confirm: true
   confirmation:
     text: This will start a regeneration. Continue?

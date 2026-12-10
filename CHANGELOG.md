@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. The integration
 follows semantic versioning, and HACS installs the published GitHub releases.
 
+## [4.5.1] - 2026-12-10
+
+### Fixed
+
+- Services now take a `device_id` field with a device selector, as required by
+  hassfest: device filters on `target` are not supported.
+- Added `CONFIG_SCHEMA` (`config_entry_only_config_schema`) so hassfest no
+  longer warns about `async_setup`.
+
 ## [4.5.0] - 2026-12-10
 
 ### Added

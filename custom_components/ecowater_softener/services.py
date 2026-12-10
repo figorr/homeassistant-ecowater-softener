@@ -29,7 +29,7 @@ ATTR_CONFIRM = "confirm"
 COMMAND_COOLDOWN = 30
 
 DEVICE_SCHEMA = vol.Schema(
-    {vol.Optional(ATTR_DEVICE_ID): vol.Any(cv.string, [cv.string])},
+    {vol.Required(ATTR_DEVICE_ID): cv.string},
     extra=vol.ALLOW_EXTRA,
 )
 
