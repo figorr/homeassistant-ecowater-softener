@@ -121,7 +121,7 @@
       "error_code": {
         "name": "Code d'erreur"
       },
-      "avg_daily_use_7d": {
+      "weekday_average_use": {
         "name": "Eau moyenne utilisée par jour de la semaine"
       },
       "power_outage_count": {

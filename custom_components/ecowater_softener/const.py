@@ -44,7 +44,7 @@ FLOW_MONITOR_ALERT = "flow_monitor_alert"
 SERVICE_REMINDER_ALERT = "service_reminder_alert"
 ERROR_CODE_ALERT = "error_code_alert"
 
-AVG_DAILY_USE_7D = "avg_daily_use_7d"
+AVG_DAILY_USE_7D = "weekday_average_use"
 POWER_OUTAGE_COUNT = "power_outage_count"
 TIME_LOST_EVENTS = "time_lost_events"
 DAYS_SINCE_LAST_TIME_LOSS = "days_since_last_time_loss"

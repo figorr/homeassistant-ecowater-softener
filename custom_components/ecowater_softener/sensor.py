@@ -138,7 +138,7 @@ SENSOR_TYPES: tuple[EcowaterSensorEntityDescription, ...] = (
     ),
     EcowaterSensorEntityDescription(
         key=AVG_DAILY_USE_7D,
-        translation_key="avg_daily_use_7d",
+        translation_key="weekday_average_use",
         icon="mdi:water",
         device_class=SensorDeviceClass.WATER,
         state_class=SensorStateClass.TOTAL,

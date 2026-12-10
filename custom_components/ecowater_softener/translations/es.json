@@ -121,7 +121,7 @@
       "error_code": {
         "name": "Codigo de Error"
       },
-      "avg_daily_use_7d": {
+      "weekday_average_use": {
         "name": "Consumo Medio por Dia de la Semana"
       },
       "power_outage_count": {

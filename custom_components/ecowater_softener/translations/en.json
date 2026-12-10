@@ -121,7 +121,7 @@
       "error_code": {
         "name": "Error Code"
       },
-      "avg_daily_use_7d": {
+      "weekday_average_use": {
         "name": "Average Water Used per Weekday"
       },
       "power_outage_count": {

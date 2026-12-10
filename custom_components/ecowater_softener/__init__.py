@@ -7,6 +7,7 @@ import logging
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 
 from .const import CONF_DEVICE_SERIAL_NUMBER, DOMAIN
 from .coordinator import EcowaterDataCoordinator
@@ -17,6 +18,40 @@ PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
 
 type EcowaterConfigEntry = ConfigEntry[EcowaterDataCoordinator]
 
+OLD_WEEKLY_UNIQUE_ID = "ecowater_{serial}_avg_daily_use_7d"
+WEEKLY_UNIQUE_ID = "ecowater_{serial}_weekday_average_use"
+
+
+def _async_migrate_weekly_sensor(
+    hass: HomeAssistant, entry: EcowaterConfigEntry
+) -> None:
+    """Rename the weekly sensor unique id from 4.4.0 and 4.4.1.
+
+    The unique id used the misleading ``avg_daily_use_7d`` key. Renaming the
+    registry entry keeps the entity ID, the history and the customisations.
+    """
+    serial = entry.data[CONF_DEVICE_SERIAL_NUMBER].lower()
+    old_unique_id = OLD_WEEKLY_UNIQUE_ID.format(serial=serial)
+    new_unique_id = WEEKLY_UNIQUE_ID.format(serial=serial)
+
+    registry = er.async_get(hass)
+    entries = er.async_entries_for_config_entry(registry, entry.entry_id)
+    if any(item.unique_id == new_unique_id for item in entries):
+        return
+
+    current = next(
+        (item for item in entries if item.unique_id == old_unique_id), None
+    )
+    if current is None:
+        return
+
+    registry.async_update_entity(
+        current.entity_id,
+        new_unique_id=new_unique_id,
+        translation_key="weekday_average_use",
+    )
+    _LOGGER.debug("Migrated weekly sensor unique id to %s", new_unique_id)
+
 
 async def async_setup_entry(hass: HomeAssistant, entry: EcowaterConfigEntry) -> bool:
     """Set up Ecowater Softener from a config entry."""
@@ -25,6 +60,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: EcowaterConfigEntry) -> 
         hass.config_entries.async_update_entry(
             entry, unique_id=entry.data[CONF_DEVICE_SERIAL_NUMBER]
         )
+
+    _async_migrate_weekly_sensor(hass, entry)
 
     coordinator = EcowaterDataCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()

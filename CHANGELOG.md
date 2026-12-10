@@ -1,0 +1,90 @@
+# Changelog
+
+All notable changes to this project are documented here. The integration
+follows semantic versioning, and HACS installs the published GitHub releases.
+
+## [4.4.2] - 2026-12-10
+
+### Changed
+
+- The weekly sensor key is now `weekday_average_use` instead of the misleading
+  `avg_daily_use_7d`. Existing installations are migrated on startup: the
+  registry entry keeps its entity ID, history and customisations.
+- Requires `ecowater-softener-test==2.5.0`.
+
+### Added
+
+- This changelog.
+
+## [4.4.1] - 2026-12-10
+
+### Added
+
+- Diagnostic sensors, disabled by default: hardness in ppm, salt efficiency,
+  efficiency mode, average exhaustion and untreated water.
+
+### Changed
+
+- The weekly sensor is displayed as "Average Water Used per Weekday", after
+  confirming that the API stores one value per weekday (Sunday to Saturday).
+
+### Fixed
+
+- The weekly sensor used `measurement` with the `water` device class, which
+  Home Assistant logs as invalid.
+- README rewritten with the full entity reference.
+
+## [4.4.0] - 2026-12-09
+
+### Added
+
+- Weekly average water sensor.
+- Diagnostic sensors, disabled by default: power outage count, clock loss
+  events, days since the last clock loss, longest outage, operating capacity,
+  maximum days between recharges, low salt threshold, iron level, flow monitor
+  minimum rate and trip time, and service reminder interval.
+
+## [4.3.0] - 2026-12-09
+
+### Added
+
+- 12 new sensors: total water used, remaining capacity, peak water flow, valve
+  position, regeneration time remaining, rock removed since recharge, average
+  days between recharges, average salt per recharge, total salt used, total
+  recharges, days in operation and error code.
+- `binary_sensor` platform with the six device alerts.
+- Shared entity base class for the device info and stable unique IDs.
+- Brand assets and the `water.water_treatment` category.
+
+### Changed
+
+- The `logo@2x` brand asset is normalised to 1024x512.
+
+## [4.2.2] - 2026-12-09
+
+### Added
+
+- Brand assets and the `water.water_treatment` category in the manifest.
+
+### Fixed
+
+- Manifest keys sorted alphabetically, as required by hassfest.
+
+## [4.2.1] - 2026-12-09
+
+### Added
+
+- Reauthentication flow and `ConfigEntryAuthFailed` handling.
+
+### Changed
+
+- Coordinator stored in `entry.runtime_data`; unload unloads the platforms and
+  shuts the coordinator down.
+- Entities are created only for the properties the device reports.
+- Unique ID based on the device serial, with migration for existing entries.
+- Manifest `codeowners`, `documentation` and `issue_tracker` point to this fork.
+
+### Fixed
+
+- `DeviceInfo` is built as a dataclass, as required by Home Assistant 2026.12.
+- Removed the unused `dateformat` option from the config flow and translations.
