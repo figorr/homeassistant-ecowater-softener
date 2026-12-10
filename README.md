@@ -1,13 +1,16 @@
-[![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg?style=for-the-badge)](https://github.com/hacs/integration)
+[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge)](https://github.com/hacs/integration)
 [![Validate with HACS](https://img.shields.io/github/actions/workflow/status/figorr/homeassistant-ecowater-softener/validate-hacs.yml?label=Validate%20with%20HACS&style=for-the-badge)](https://github.com/figorr/homeassistant-ecowater-softener/actions)
 [![Validate with Hassfest](https://img.shields.io/github/actions/workflow/status/figorr/homeassistant-ecowater-softener/validate-with-hassfest.yml?label=Validate%20with%20Hassfest&style=for-the-badge)](https://github.com/figorr/homeassistant-ecowater-softener/actions)
 
-# **v4.0.0 BREAKING CHANGES**
-**Entities have been removed and added in v4.0.0. You may have to remove your device from the integrations menu and re-add it.**
-
 # Ecowater water softeners integration for Home Assistant
 
-`ecowater_softener` is a _custom component_ for [Home Assistant](https://www.home-assistant.io/). The integration allows you to pull data from your Ecowater water softener.
+`ecowater_softener` is a _custom component_ for [Home Assistant](https://www.home-assistant.io/). The integration pulls data from your Ecowater water softener through the Ecowater (Ayla) cloud.
+
+## Requirements
+
+- Home Assistant 2026.12 or newer (tested with 2026.12.0).
+- An Ecowater account with a Wi-Fi connected softener or filter (`oem_model` starting with `EWS`).
+- The `ecowater-softener-test` library, installed automatically by Home Assistant.
 
 ## Installation
 
@@ -23,7 +26,8 @@
 Copy the `custom_components/ecowater_softener` folder into the config folder.
 
 ## Configuration
-To add an Ecowater water softener, go to `Configuration > Integrations` in the UI. Then click the `+` button and from the list of integrations select Ecowater Softener. You will then be prompted to enter the username and password for your Ecowater account.
+
+To add an Ecowater water softener, go to `Settings > Devices & Services` in the UI. Then click the `+` button and from the list of integrations select Ecowater Softener. You will then be prompted to enter the username and password for your Ecowater account.
 
 ![Ecowater custom component login dialog](images/login.png)
 
@@ -35,18 +39,82 @@ Or if you have already added all the devices in your Ecowater account you will r
 
 ![Ecowater custom component all devices added error dialog](images/no_devices.png)
 
-If the device is added successfully it should appear as shown.
+If the password of the account changes, Home Assistant asks you to reauthenticate the integration instead of failing silently.
 
-![Device](images/devices.png)
+## Entities
 
-This device will then have the entities show below.
+Entities are created only for the properties your device actually reports, so different models can show a different list. The integration reuses the same unique IDs across updates, so history and customisations survive upgrades.
 
-![Entities](images/sensors.png)
+### Water
 
-The exact entity list depends on the properties your softener reports: sensors
-for values the device does not expose are not created. See the
-[full property catalogue](https://github.com/figorr/ecowater-softener/blob/main/docs/ayla-properties.md)
-for what the EcoWater API can return.
+| Entity | Unit | Description |
+|---|---|---|
+| Water Available | gal | Water still available before the next regeneration |
+| Water Used Today | gal | Water used today |
+| Average Water Used per Day | gal | Recent daily average reported by the device |
+| Total Water Used | gal | Total water treated since installation |
+| Average Water Used per Weekday | gal | Mean of the seven per-weekday averages (Sunday to Saturday) |
+| Remaining Capacity | % | Remaining softening capacity |
+| Water Flow | gpm | Current flow |
+| Peak Water Flow | gpm | Highest flow recorded |
+
+### Salt and rock
+
+| Entity | Unit | Description |
+|---|---|---|
+| Salt Level Percentage | % | Salt level in the tank |
+| Days Until Out of Salt | days | Estimate from the device |
+| Out of Salt On | date | Estimated date |
+| Salt Type | - | NaCl or KCl |
+| Rock Removed | lb | Total hardness removed |
+| Rock Removed Daily Average | lb/day | Daily average |
+| Rock Removed Since Recharge | lb | Removed since the last regeneration |
+| Total Salt Used | lb | Salt used since installation |
+| Average Salt per Recharge | lb | Salt per regeneration |
+
+### Regeneration
+
+| Entity | Unit | Description |
+|---|---|---|
+| Recharge Enabled | - | Whether regeneration is enabled |
+| Recharge Status | - | None, Scheduled or Recharging |
+| Regeneration Time Remaining | s | Seconds left in the current cycle |
+| Valve Position | - | service, fill, brine_slow_rinse, backwash or fast_rinse |
+| Last Recharge | date | Date of the last regeneration |
+| Days Since Recharge | days | Days since the last regeneration |
+| Average Days Between Recharges | days | Average interval |
+| Total Recharges | - | Number of regenerations |
+
+### Status
+
+| Entity | Description |
+|---|---|
+| Status | `online` when the last API call succeeded, `offline` otherwise |
+| Last Update | Timestamp of the last successful API call |
+
+### Alerts (binary sensors)
+
+`Low Salt Alert`, `Depletion Alert`, `Excessive Water Use Alert`, `Flow Monitor Alert`, `Service Reminder` and `Error Code Alert`. They are `on` when the device reports the alert.
+
+### Diagnostic entities
+
+`Days in Operation` and `Error Code` are always available. The following are created **disabled by default** to keep the device page clean; enable the ones you need from the entity settings (`Settings > Devices & Services > Ecowater > device > entity > Enable`):
+
+- Untreated Water (gal): water that bypassed the softener.
+- Hardness (ppm): configured hardness, converted from the whole grains per gallon reported by the API (same conversion as the app).
+- Salt Efficiency: grains of hardness removed per pound of salt.
+- Efficiency Mode: `efficient`, `auto` or `high_capacity`.
+- Average Exhaustion (%): average share of the capacity used when the softener regenerates. 85 % means it regenerates with about 15 % of the capacity left; a lower value means it regenerates earlier (more safety, more salt).
+- Power Outage Count, Clock Loss Events, Days Since Last Clock Loss and Longest Power Outage.
+- Operating Capacity, Maximum Days Between Recharges, Low Salt Threshold, Iron Level, Flow Monitor Minimum Rate, Flow Monitor Trip Time and Service Reminder Interval.
+
+## Understanding the numbers
+
+- **Average Water Used per Weekday** is not the average of the last seven days. The device keeps one average per weekday and updates each value once a week, the day after that weekday. It is a usage pattern, so it can differ from **Average Water Used per Day**, which is the recent daily average.
+- **Hardness** is converted from whole grains per gallon. The API drops the decimal, so the value can differ slightly from the device display (for example 34.2 ppm in Home Assistant and in the app, 38 ppm on the device for a 2.2 gpg setting).
+- Home Assistant converts gallons and gpm to your unit system, so a metric installation shows litres and litres per minute.
+
+The complete list of properties the EcoWater API exposes, including those not used by this integration, is documented in the [property catalogue](https://github.com/figorr/ecowater-softener/blob/main/docs/ayla-properties.md).
 
 ## Changing Units
 
@@ -54,17 +122,22 @@ To change units select one of the entities and open the more info dialog and cli
 
 ![Entity more info settings dialog](images/change_units.png)
 
+## Troubleshooting
+
+- `Failed to login` during setup: check the email and password in the Ecowater app.
+- The device shows `offline`: the last API call failed. Check the Home Assistant log; the integration retries on the next update.
+- Data does not change: the cloud only receives new values when the softener reports them. The integration polls every 10 minutes.
 
 ## Credits
 - [Maxime Princelle](https://github.com/ThePrincelle) - French Translations
 - [Bastian](https://github.com/Quotic) - German Translations
-- [@figorr](https://github.com/figorr) - Updated deprecated constants & Updated to using `await async_forward_entry_setups` & Updated regex
+- [@figorr](https://github.com/figorr) - Maintenance of this fork, reauth, runtime data, capability-based entities, new sensors and documentation
 - [Kyle Johnson](https://github.com/kylejohnson) - Discovering and documenting the Ecowater API
 - [Matt Galloway](https://github.com/mattjgalloway) - Sorting manifest.json ordering
 - [@Tazmanian79](https://github.com/Tazmanian79) - Updating state class from measurement to total
 - [Tom Cassady](https://github.com/heytcass) - Grammar fixes
--   [@rewardone](https://github.com/rewardone) for creating [ayla-iot-unofficial](https://github.com/rewardone/ayla-iot-unofficial) which is used to fetch the data
--   [Jeff Rescignano](https://github.com/JeffResc) for creating [sharkiq](https://github.com/JeffResc/sharkiq) which [ayla-iot-unofficial](https://github.com/rewardone/ayla-iot-unofficial) is based on.
+- [@rewardone](https://github.com/rewardone) for creating [ayla-iot-unofficial](https://github.com/rewardone/ayla-iot-unofficial) which is used to fetch the data
+- [Jeff Rescignano](https://github.com/JeffResc) for creating [sharkiq](https://github.com/JeffResc/sharkiq) which [ayla-iot-unofficial](https://github.com/rewardone/ayla-iot-unofficial) is based on.
 
 ## License
 [MIT](https://choosealicense.com/licenses/mit/)
