@@ -36,6 +36,22 @@ DEVICE_SCHEMA = vol.Schema(
 CONFIRM_SCHEMA = DEVICE_SCHEMA.extend({vol.Required(ATTR_CONFIRM): cv.boolean})
 
 
+def _ensure_service_position(device) -> None:
+    """Refuse to advance the valve unless it is in the service position.
+
+    The device may allow skipping phases from its own menu, but a command from
+    Home Assistant must not step through a regeneration by accident.
+    """
+    if not device.has_property("current_valve_position_enum"):
+        return
+    position = device.valve_position
+    if position != "service":
+        raise ServiceValidationError(
+            "advance_valve is only allowed from the service position "
+            f"(current: {position or 'unknown'})"
+        )
+
+
 async def _async_execute(
     hass: HomeAssistant,
     call: ServiceCall,
@@ -45,7 +61,6 @@ async def _async_execute(
     """Run a device command for every selected Ecowater device."""
     if require_confirm and not call.data.get(ATTR_CONFIRM):
         raise ServiceValidationError("Set confirm: true to run this action")
-
 
     entry_ids = await async_extract_config_entry_ids(call)
     entries = [
@@ -57,20 +72,19 @@ async def _async_execute(
     if not entries:
         raise HomeAssistantError("Select an Ecowater device")
 
-
     for entry in entries:
         coordinator = getattr(entry, "runtime_data", None)
         if coordinator is None:
             raise HomeAssistantError("The Ecowater integration is not set up")
-
         if not coordinator.last_update_success:
             raise HomeAssistantError(f"{coordinator.serial_number} is offline")
 
+        if method_name == "advance_valve":
+            _ensure_service_position(coordinator.data)
 
         now = time.monotonic()
         if now - coordinator.last_command < COMMAND_COOLDOWN:
             raise ServiceValidationError("Please wait before sending another command")
-
 
         method = getattr(coordinator.data, method_name)
         await hass.async_add_executor_job(method)

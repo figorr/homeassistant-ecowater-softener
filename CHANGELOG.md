@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. The integration
 follows semantic versioning, and HACS installs the published GitHub releases.
 
+## [4.5.2] - 2026-12-10
+
+### Fixed
+
+- `advance_valve` is refused unless the valve is in the `service` position, so
+  a command from Home Assistant cannot skip regeneration phases.
+
 ## [4.5.1] - 2026-12-10
 
 ### Fixed

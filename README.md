@@ -116,7 +116,7 @@ selector and the selected device must belong to this integration:
 | Service | Confirm | Description |
 |---|---|---|
 | `ecowater_softener.request_update` | no | Ask the device for a fresh set of data. |
-| `ecowater_softener.advance_valve` | yes | Advance the valve to the next regeneration step. Can start a regeneration and uses water and salt. |
+| `ecowater_softener.advance_valve` | yes | Advance the valve to the next regeneration step. Only allowed while the valve is in `service`. Can start a regeneration and uses water and salt. |
 | `ecowater_softener.reset_water_counter` | yes | Reset the total water counters. |
 | `ecowater_softener.reset_peak_flow` | yes | Reset the peak water flow value. |
 | `ecowater_softener.reset_error_code` | yes | Clear the stored error code. |
