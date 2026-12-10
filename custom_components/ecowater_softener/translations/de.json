@@ -193,5 +193,51 @@
         "name": "Warnung: Fehlercode"
       }
     }
+  },
+  "services": {
+    "request_update": {
+      "name": "Aktualisierung anfordern",
+      "description": "Fordert das Gerät auf, neue Daten zu senden."
+    },
+    "advance_valve": {
+      "name": "Ventil weiterdrehen",
+      "description": "Schaltet das Ventil zum nächsten Regenerationsschritt weiter. Das kann eine Regeneration starten und verbraucht Wasser und Salz.",
+      "fields": {
+        "confirm": {
+          "name": "Bestätigen",
+          "description": "Muss aktiviert sein, um die Aktion auszuführen."
+        }
+      }
+    },
+    "reset_water_counter": {
+      "name": "Wasserzähler zurücksetzen",
+      "description": "Setzt die Wasserzähler des Geräts zurück.",
+      "fields": {
+        "confirm": {
+          "name": "Bestätigen",
+          "description": "Muss aktiviert sein, um die Aktion auszuführen."
+        }
+      }
+    },
+    "reset_peak_flow": {
+      "name": "Spitzendurchfluss zurücksetzen",
+      "description": "Setzt den Spitzendurchfluss zurück.",
+      "fields": {
+        "confirm": {
+          "name": "Bestätigen",
+          "description": "Muss aktiviert sein, um die Aktion auszuführen."
+        }
+      }
+    },
+    "reset_error_code": {
+      "name": "Fehlercode zurücksetzen",
+      "description": "Löscht den gespeicherten Fehlercode.",
+      "fields": {
+        "confirm": {
+          "name": "Bestätigen",
+          "description": "Muss aktiviert sein, um die Aktion auszuführen."
+        }
+      }
+    }
   }
 }

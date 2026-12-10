@@ -3,6 +3,16 @@
 All notable changes to this project are documented here. The integration
 follows semantic versioning, and HACS installs the published GitHub releases.
 
+## [4.5.0] - 2026-12-10
+
+### Added
+
+- Services `request_update`, `advance_valve`, `reset_water_counter`,
+  `reset_peak_flow` and `reset_error_code`, targeting the device. Write
+  commands require `confirm: true`, the device must be online and a 30 second
+  cooldown applies between commands.
+- Requires `ecowater-softener-test==2.6.0`.
+
 ## [4.4.2] - 2026-12-10
 
 ### Changed

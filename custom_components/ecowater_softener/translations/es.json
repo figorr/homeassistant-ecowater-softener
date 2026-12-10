@@ -193,5 +193,51 @@
         "name": "Aviso de Codigo de Error"
       }
     }
+  },
+  "services": {
+    "request_update": {
+      "name": "Solicitar actualizacion",
+      "description": "Pide al equipo que envie un conjunto de datos nuevo."
+    },
+    "advance_valve": {
+      "name": "Avanzar valvula",
+      "description": "Avanza la valvula al siguiente paso de regeneracion. Puede iniciar o adelantar una regeneracion y consume agua y sal.",
+      "fields": {
+        "confirm": {
+          "name": "Confirmar",
+          "description": "Debe estar activado para ejecutar la accion."
+        }
+      }
+    },
+    "reset_water_counter": {
+      "name": "Reiniciar contador de agua",
+      "description": "Reinicia los contadores totales de agua del equipo.",
+      "fields": {
+        "confirm": {
+          "name": "Confirmar",
+          "description": "Debe estar activado para ejecutar la accion."
+        }
+      }
+    },
+    "reset_peak_flow": {
+      "name": "Reiniciar caudal maximo",
+      "description": "Borra el valor del caudal maximo.",
+      "fields": {
+        "confirm": {
+          "name": "Confirmar",
+          "description": "Debe estar activado para ejecutar la accion."
+        }
+      }
+    },
+    "reset_error_code": {
+      "name": "Borrar codigo de error",
+      "description": "Borra el codigo de error almacenado.",
+      "fields": {
+        "confirm": {
+          "name": "Confirmar",
+          "description": "Debe estar activado para ejecutar la accion."
+        }
+      }
+    }
   }
 }

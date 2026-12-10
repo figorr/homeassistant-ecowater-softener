@@ -48,6 +48,7 @@ class EcowaterDataCoordinator(DataUpdateCoordinator["EcowaterDevice"]):
             update_interval=timedelta(minutes=UPDATE_INTERVAL_MINUTES),
         )
         self.serial_number: str = entry.data[CONF_DEVICE_SERIAL_NUMBER]
+        self.last_command: float = 0.0
         self._account: EcowaterAccount | None = None
         self._device: EcowaterDevice | None = None
 

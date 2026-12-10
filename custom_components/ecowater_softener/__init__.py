@@ -11,6 +11,7 @@ from homeassistant.helpers import entity_registry as er
 
 from .const import CONF_DEVICE_SERIAL_NUMBER, DOMAIN
 from .coordinator import EcowaterDataCoordinator
+from .services import async_setup_services
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -51,6 +52,12 @@ def _async_migrate_weekly_sensor(
         translation_key="weekday_average_use",
     )
     _LOGGER.debug("Migrated weekly sensor unique id to %s", new_unique_id)
+
+
+async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+    """Set up the Ecowater Softener integration."""
+    async_setup_services(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: EcowaterConfigEntry) -> bool:

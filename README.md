@@ -108,6 +108,36 @@ Entities are created only for the properties your device actually reports, so di
 - Power Outage Count, Clock Loss Events, Days Since Last Clock Loss and Longest Power Outage.
 - Operating Capacity, Maximum Days Between Recharges, Low Salt Threshold, Iron Level, Flow Monitor Minimum Rate, Flow Monitor Trip Time and Service Reminder Interval.
 
+## Services
+
+The integration exposes the device commands as services. They target a device:
+
+| Service | Confirm | Description |
+|---|---|---|
+| `ecowater_softener.request_update` | no | Ask the device for a fresh set of data. |
+| `ecowater_softener.advance_valve` | yes | Advance the valve to the next regeneration step. Can start a regeneration and uses water and salt. |
+| `ecowater_softener.reset_water_counter` | yes | Reset the total water counters. |
+| `ecowater_softener.reset_peak_flow` | yes | Reset the peak water flow value. |
+| `ecowater_softener.reset_error_code` | yes | Clear the stored error code. |
+
+Commands other than `request_update` require `confirm: true`, the device must be
+online and a 30 second cooldown applies between commands. Home Assistant does
+not confirm service calls by itself, but dashboard cards can ask first:
+
+```yaml
+type: button
+name: Start regeneration
+tap_action:
+  action: perform-action
+  perform_action: ecowater_softener.advance_valve
+  target:
+    device_id: YOUR_DEVICE_ID
+  data:
+    confirm: true
+  confirmation:
+    text: This will start a regeneration. Continue?
+```
+
 ## Understanding the numbers
 
 - **Average Water Used per Weekday** is not the average of the last seven days. The device keeps one average per weekday and updates each value once a week, the day after that weekday. It is a usage pattern, so it can differ from **Average Water Used per Day**, which is the recent daily average.

@@ -193,5 +193,51 @@
         "name": "Alerte code d'erreur"
       }
     }
+  },
+  "services": {
+    "request_update": {
+      "name": "Demander une mise à jour",
+      "description": "Demande à l'appareil d'envoyer de nouvelles données."
+    },
+    "advance_valve": {
+      "name": "Avancer la vanne",
+      "description": "Avance la vanne à l'étape de régénération suivante. Cela peut démarrer une régénération et consomme de l'eau et du sel.",
+      "fields": {
+        "confirm": {
+          "name": "Confirmer",
+          "description": "Doit être activé pour exécuter l'action."
+        }
+      }
+    },
+    "reset_water_counter": {
+      "name": "Réinitialiser le compteur d'eau",
+      "description": "Réinitialise les compteurs d'eau de l'appareil.",
+      "fields": {
+        "confirm": {
+          "name": "Confirmer",
+          "description": "Doit être activé pour exécuter l'action."
+        }
+      }
+    },
+    "reset_peak_flow": {
+      "name": "Réinitialiser le débit maximal",
+      "description": "Efface la valeur du débit maximal.",
+      "fields": {
+        "confirm": {
+          "name": "Confirmer",
+          "description": "Doit être activé pour exécuter l'action."
+        }
+      }
+    },
+    "reset_error_code": {
+      "name": "Effacer le code d'erreur",
+      "description": "Efface le code d'erreur enregistré.",
+      "fields": {
+        "confirm": {
+          "name": "Confirmer",
+          "description": "Doit être activé pour exécuter l'action."
+        }
+      }
+    }
   }
 }

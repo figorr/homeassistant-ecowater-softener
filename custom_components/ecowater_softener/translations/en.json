@@ -193,5 +193,51 @@
         "name": "Error Code Alert"
       }
     }
+  },
+  "services": {
+    "request_update": {
+      "name": "Request update",
+      "description": "Ask the device to send a fresh set of data."
+    },
+    "advance_valve": {
+      "name": "Advance valve",
+      "description": "Advance the valve to the next regeneration step. This can start or advance a regeneration and uses water and salt.",
+      "fields": {
+        "confirm": {
+          "name": "Confirm",
+          "description": "Must be enabled to run this action."
+        }
+      }
+    },
+    "reset_water_counter": {
+      "name": "Reset water counter",
+      "description": "Reset the total water counters of the device.",
+      "fields": {
+        "confirm": {
+          "name": "Confirm",
+          "description": "Must be enabled to run this action."
+        }
+      }
+    },
+    "reset_peak_flow": {
+      "name": "Reset peak flow",
+      "description": "Reset the peak water flow value.",
+      "fields": {
+        "confirm": {
+          "name": "Confirm",
+          "description": "Must be enabled to run this action."
+        }
+      }
+    },
+    "reset_error_code": {
+      "name": "Reset error code",
+      "description": "Clear the stored error code.",
+      "fields": {
+        "confirm": {
+          "name": "Confirm",
+          "description": "Must be enabled to run this action."
+        }
+      }
+    }
   }
 }
