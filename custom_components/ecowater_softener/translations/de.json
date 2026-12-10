@@ -122,7 +122,7 @@
         "name": "Fehlercode"
       },
       "avg_daily_use_7d": {
-        "name": "Durchschnittlicher Wasserverbrauch (7 Tage)"
+        "name": "Durchschnittlicher Wasserverbrauch pro Wochentag"
       },
       "power_outage_count": {
         "name": "Stromausfälle"
@@ -156,6 +156,21 @@
       },
       "service_reminder_months": {
         "name": "Wartungsintervall"
+      },
+      "hardness_ppm": {
+        "name": "Wasserhärte"
+      },
+      "salt_efficiency": {
+        "name": "Salzeffizienz"
+      },
+      "efficiency_mode": {
+        "name": "Effizienzmodus"
+      },
+      "average_exhaustion": {
+        "name": "Durchschnittliche Erschöpfung"
+      },
+      "untreated_water": {
+        "name": "Unbehandeltes Wasser"
       }
     },
     "binary_sensor": {

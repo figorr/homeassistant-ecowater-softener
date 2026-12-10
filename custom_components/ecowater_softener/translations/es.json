@@ -122,7 +122,7 @@
         "name": "Codigo de Error"
       },
       "avg_daily_use_7d": {
-        "name": "Agua Consumida Media (7 dias)"
+        "name": "Consumo Medio por Dia de la Semana"
       },
       "power_outage_count": {
         "name": "Cortes de Corriente"
@@ -156,6 +156,21 @@
       },
       "service_reminder_months": {
         "name": "Intervalo de Mantenimiento"
+      },
+      "hardness_ppm": {
+        "name": "Dureza"
+      },
+      "salt_efficiency": {
+        "name": "Eficiencia de Sal"
+      },
+      "efficiency_mode": {
+        "name": "Modo de Eficiencia"
+      },
+      "average_exhaustion": {
+        "name": "Agotamiento Medio"
+      },
+      "untreated_water": {
+        "name": "Agua No Tratada"
       }
     },
     "binary_sensor": {

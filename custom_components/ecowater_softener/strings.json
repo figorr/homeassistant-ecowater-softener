@@ -122,7 +122,7 @@
         "name": "Error Code"
       },
       "avg_daily_use_7d": {
-        "name": "Average Water Used (7 days)"
+        "name": "Average Water Used per Weekday"
       },
       "power_outage_count": {
         "name": "Power Outage Count"
@@ -156,6 +156,21 @@
       },
       "service_reminder_months": {
         "name": "Service Reminder Interval"
+      },
+      "hardness_ppm": {
+        "name": "Hardness"
+      },
+      "salt_efficiency": {
+        "name": "Salt Efficiency"
+      },
+      "efficiency_mode": {
+        "name": "Efficiency Mode"
+      },
+      "average_exhaustion": {
+        "name": "Average Exhaustion"
+      },
+      "untreated_water": {
+        "name": "Untreated Water"
       }
     },
     "binary_sensor": {
