@@ -56,7 +56,7 @@ Entities are created only for the properties your device actually reports, so di
 | Average Water Used per Weekday | gal | Mean of the seven per-weekday averages (Sunday to Saturday) |
 | Remaining Capacity | % | Remaining softening capacity |
 | Water Flow | gpm | Current flow |
-| Peak Water Flow | gpm | Highest flow recorded |
+| Peak Water Flow | gpm | Highest flow recorded (diagnostic) |
 
 ### Salt and rock
 
@@ -65,7 +65,7 @@ Entities are created only for the properties your device actually reports, so di
 | Salt Level Percentage | % | Salt level in the tank |
 | Days Until Out of Salt | days | Estimate from the device |
 | Out of Salt On | date | Estimated date |
-| Salt Type | - | NaCl or KCl |
+| Salt Type | - | NaCl or KCl (diagnostic) |
 | Rock Removed | lb | Total hardness removed |
 | Rock Removed Daily Average | lb/day | Daily average |
 | Rock Removed Since Recharge | lb | Removed since the last regeneration |
@@ -78,7 +78,7 @@ Entities are created only for the properties your device actually reports, so di
 |---|---|---|
 | Recharge Enabled | - | Whether regeneration is enabled |
 | Recharge Status | - | None, Scheduled or Recharging |
-| Regeneration Time Remaining | s | Seconds left in the current cycle |
+| Recharge Time Remaining | s | Seconds left in the current cycle |
 | Valve Position | - | service, fill, brine_slow_rinse, backwash or fast_rinse |
 | Last Recharge | date | Date of the last regeneration |
 | Days Since Recharge | days | Days since the last regeneration |
@@ -148,7 +148,7 @@ tap_action:
 
 Some properties (water used today, the device clock and the remaining regeneration time) are only refreshed when the client asks for a frequent update; the EcoWater app does it when it is opened. The integration requests one when those properties are older than 5 minutes and refreshes again 45 seconds later, so they update on every poll: every 10 minutes normally, or every 2 minutes while a regeneration is running.
 
-`Regeneration Time Remaining` is a snapshot of the device value at the last refresh, not a live countdown. `Regeneration Ends At` is an estimate (`now + remaining`) that is recalculated on every refresh and can be used for a dashboard countdown.
+`Recharge Time Remaining` is a snapshot of the device value at the last refresh, not a live countdown. `Recharge Estimated End` is an estimate (`now + remaining`) that is recalculated on every refresh and can be used for a dashboard countdown.
 
 The complete list of properties the EcoWater API exposes, including those not used by this integration, is documented in the [property catalogue](https://github.com/figorr/ecowater-softener/blob/main/docs/ayla-properties.md).
 

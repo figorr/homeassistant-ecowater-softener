@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import Platform
+from homeassistant.const import EntityCategory, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
@@ -17,6 +17,14 @@ from .services import async_setup_services
 _LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+CONFIG_ENTRY_VERSION = 2
+
+MIGRATE_CATEGORIES = {
+    "peak_water_flow": EntityCategory.DIAGNOSTIC,
+    "salt_type": EntityCategory.DIAGNOSTIC,
+    "recharge_end": None,
+}
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
 
@@ -60,6 +68,32 @@ def _async_migrate_weekly_sensor(
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Set up the Ecowater Softener integration."""
     async_setup_services(hass)
+    return True
+
+
+def _async_migrate_entity_categories(registry, serial: str) -> None:
+    """Apply the 4.6.1 categories to entries created before it."""
+    for key, category in MIGRATE_CATEGORIES.items():
+        entity_id = registry.async_get_entity_id(
+            "sensor", DOMAIN, f"ecowater_{serial}_{key}"
+        )
+        if entity_id is not None:
+            registry.async_update_entity(entity_id, entity_category=category)
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Migrate a config entry created by an older version."""
+    if entry.version > CONFIG_ENTRY_VERSION:
+        return False
+
+    if entry.version == 1:
+        serial = entry.data[CONF_DEVICE_SERIAL_NUMBER].lower()
+        _async_migrate_entity_categories(er.async_get(hass), serial)
+        hass.config_entries.async_update_entry(
+            entry, version=CONFIG_ENTRY_VERSION
+        )
+        _LOGGER.debug("Migrated config entry to version %s", CONFIG_ENTRY_VERSION)
+
     return True
 
 

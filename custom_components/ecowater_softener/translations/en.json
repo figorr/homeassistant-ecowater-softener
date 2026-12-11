@@ -95,10 +95,10 @@
         "name": "Peak Water Flow"
       },
       "recharge_time_remaining": {
-        "name": "Regeneration Time Remaining"
+        "name": "Recharge Time Remaining"
       },
       "recharge_end": {
-        "name": "Regeneration Ends At"
+        "name": "Recharge Estimated End"
       },
       "valve_position": {
         "name": "Valve Position"

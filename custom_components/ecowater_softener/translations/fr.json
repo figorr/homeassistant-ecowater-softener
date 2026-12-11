@@ -95,10 +95,10 @@
         "name": "Débit maximal"
       },
       "recharge_time_remaining": {
-        "name": "Temps de régénération restant"
+        "name": "Recharge temps restant"
       },
       "recharge_end": {
-        "name": "Fin de la régénération"
+        "name": "Recharge fin estimée"
       },
       "valve_position": {
         "name": "Position de la vanne"

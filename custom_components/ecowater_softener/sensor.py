@@ -191,6 +191,7 @@ SENSOR_TYPES: tuple[EcowaterSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.VOLUME_FLOW_RATE,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfVolumeFlowRate.GALLONS_PER_MINUTE,
+        entity_category=EntityCategory.DIAGNOSTIC,
         required_properties=("peak_water_flow_gpm",),
     ),
     EcowaterSensorEntityDescription(
@@ -219,6 +220,7 @@ SENSOR_TYPES: tuple[EcowaterSensorEntityDescription, ...] = (
         key=SALT_TYPE,
         translation_key="salt_type",
         icon="mdi:shaker-outline",
+        entity_category=EntityCategory.DIAGNOSTIC,
         required_properties=("salt_type_enum",),
     ),
     EcowaterSensorEntityDescription(
@@ -261,7 +263,6 @@ SENSOR_TYPES: tuple[EcowaterSensorEntityDescription, ...] = (
         translation_key="recharge_end",
         icon="mdi:timer-check",
         device_class=SensorDeviceClass.TIMESTAMP,
-        entity_category=EntityCategory.DIAGNOSTIC,
         required_properties=("regen_time_rem_secs",),
     ),
     EcowaterSensorEntityDescription(

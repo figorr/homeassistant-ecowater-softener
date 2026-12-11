@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. The integration
 follows semantic versioning, and HACS installs the published GitHub releases.
 
+## [4.6.1] - 2026-12-11
+
+### Changed
+
+- Peak water flow and salt type are now diagnostic entities.
+- Renamed "Regeneration Time Remaining" to "Recharge Time Remaining" and
+  "Regeneration Ends At" to "Recharge Estimated End", which is no longer a
+  diagnostic entity, so the recharge entities are grouped together.
+
 ## [4.6.0] - 2026-12-11
 
 ### Added

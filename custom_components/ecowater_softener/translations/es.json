@@ -95,10 +95,10 @@
         "name": "Caudal Maximo"
       },
       "recharge_time_remaining": {
-        "name": "Tiempo de Recarga Restante"
+        "name": "Recarga Tiempo Restante"
       },
       "recharge_end": {
-        "name": "Fin de la Recarga"
+        "name": "Recarga Fin Estimado"
       },
       "valve_position": {
         "name": "Posicion de Valvula"

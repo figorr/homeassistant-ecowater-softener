@@ -95,10 +95,10 @@
         "name": "Spitzendurchfluss"
       },
       "recharge_time_remaining": {
-        "name": "Verbleibende Regenerationszeit"
+        "name": "Regeneration Restzeit"
       },
       "recharge_end": {
-        "name": "Regeneration endet"
+        "name": "Regeneration Ende (geschätzt)"
       },
       "valve_position": {
         "name": "Ventilposition"
