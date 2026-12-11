@@ -3,6 +3,24 @@
 All notable changes to this project are documented here. The integration
 follows semantic versioning, and HACS installs the published GitHub releases.
 
+## [4.6.0] - 2026-12-11
+
+### Added
+
+- `Regeneration Ends At` timestamp sensor, estimated from the remaining
+  regeneration time and recalculated on every refresh.
+- Adaptive polling: every 2 minutes while a regeneration is running instead of
+  10.
+- Frequent data refresh: when the daily usage or the device clock is older than
+  5 minutes, the integration asks the device for a frequent update and
+  refreshes again 45 seconds later.
+
+### Changed
+
+- Requires `ecowater-softener-test==2.7.0`.
+- Hardness documentation explains that the ppm value is an estimate: the API
+  only reports whole grains per gallon.
+
 ## [4.5.2] - 2026-12-10
 
 ### Fixed

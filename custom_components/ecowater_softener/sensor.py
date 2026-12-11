@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 import logging
 
 from homeassistant.components.sensor import (
@@ -23,6 +24,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.typing import StateType
+from homeassistant.util import dt as dt_util
 
 from . import EcowaterConfigEntry
 from .const import (
@@ -52,6 +54,7 @@ from .const import (
     PEAK_WATER_FLOW,
     POWER_OUTAGE_COUNT,
     RECHARGE_ENABLED,
+    RECHARGE_END,
     RECHARGE_STATUS,
     RECHARGE_TIME_REMAINING,
     ROCK_REMOVED,
@@ -251,6 +254,14 @@ SENSOR_TYPES: tuple[EcowaterSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.DURATION,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfTime.SECONDS,
+        required_properties=("regen_time_rem_secs",),
+    ),
+    EcowaterSensorEntityDescription(
+        key=RECHARGE_END,
+        translation_key="recharge_end",
+        icon="mdi:timer-check",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        entity_category=EntityCategory.DIAGNOSTIC,
         required_properties=("regen_time_rem_secs",),
     ),
     EcowaterSensorEntityDescription(
@@ -493,6 +504,14 @@ SENSOR_TYPES: tuple[EcowaterSensorEntityDescription, ...] = (
 )
 
 
+def _recharge_end(device) -> datetime | None:
+    """Return the estimated end of the current regeneration, or None."""
+    seconds = device.recharge_time_remaining
+    if not seconds or seconds <= 0:
+        return None
+    return dt_util.utcnow() + timedelta(seconds=seconds)
+
+
 def _is_supported(
     device, description: EcowaterSensorEntityDescription
 ) -> bool:
@@ -547,4 +566,6 @@ class EcowaterSensor(EcowaterEntity, SensorEntity):
     @property
     def native_value(self) -> StateType:
         """Return the current value of the sensor."""
+        if self.entity_description.key == RECHARGE_END:
+            return _recharge_end(self.coordinator.data)
         return getattr(self.coordinator.data, self.entity_description.key)

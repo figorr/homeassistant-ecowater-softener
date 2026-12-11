@@ -97,6 +97,9 @@
       "recharge_time_remaining": {
         "name": "Temps de régénération restant"
       },
+      "recharge_end": {
+        "name": "Fin de la régénération"
+      },
       "valve_position": {
         "name": "Position de la vanne"
       },

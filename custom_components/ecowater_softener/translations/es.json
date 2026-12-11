@@ -97,6 +97,9 @@
       "recharge_time_remaining": {
         "name": "Tiempo de Recarga Restante"
       },
+      "recharge_end": {
+        "name": "Fin de la Recarga"
+      },
       "valve_position": {
         "name": "Posicion de Valvula"
       },

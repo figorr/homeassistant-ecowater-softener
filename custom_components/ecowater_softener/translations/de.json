@@ -97,6 +97,9 @@
       "recharge_time_remaining": {
         "name": "Verbleibende Regenerationszeit"
       },
+      "recharge_end": {
+        "name": "Regeneration endet"
+      },
       "valve_position": {
         "name": "Ventilposition"
       },

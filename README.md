@@ -141,8 +141,14 @@ tap_action:
 ## Understanding the numbers
 
 - **Average Water Used per Weekday** is not the average of the last seven days. The device keeps one average per weekday and updates each value once a week, the day after that weekday. It is a usage pattern, so it can differ from **Average Water Used per Day**, which is the recent daily average.
-- **Hardness** is converted from whole grains per gallon. The API drops the decimal, so the value can differ slightly from the device display (for example 34.2 ppm in Home Assistant and in the app, 38 ppm on the device for a 2.2 gpg setting).
+- **Hardness** is converted from the whole grains per gallon reported by the API. The display of the softener sets hardness in steps of 10 ppm: 30 ppm is 1.75 grains per gallon, which the API rounds to 2 (40 ppm also rounds to 2), so the configured value cannot be derived. Home Assistant and the app show `2 x 17.118 = 34.2 ppm`, which is an estimate and not necessarily the value on the display.
 - Home Assistant converts gallons and gpm to your unit system, so a metric installation shows litres and litres per minute.
+
+## Data freshness
+
+Some properties (water used today, the device clock and the remaining regeneration time) are only refreshed when the client asks for a frequent update; the EcoWater app does it when it is opened. The integration requests one when those properties are older than 5 minutes and refreshes again 45 seconds later, so they update on every poll: every 10 minutes normally, or every 2 minutes while a regeneration is running.
+
+`Regeneration Time Remaining` is a snapshot of the device value at the last refresh, not a live countdown. `Regeneration Ends At` is an estimate (`now + remaining`) that is recalculated on every refresh and can be used for a dashboard countdown.
 
 The complete list of properties the EcoWater API exposes, including those not used by this integration, is documented in the [property catalogue](https://github.com/figorr/ecowater-softener/blob/main/docs/ayla-properties.md).
 
