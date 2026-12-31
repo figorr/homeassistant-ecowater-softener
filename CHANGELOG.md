@@ -3,6 +3,33 @@
 All notable changes to this project are documented here. The integration
 follows semantic versioning, and HACS installs the published GitHub releases.
 
+## [4.7.0] - 2026-12-31
+
+### Added
+
+- `Recharge Time` sensor with the programmed recharge time of day
+  (`regen_time_secs`, seconds since local midnight; `7200` = 02:00).
+- `Next Recharge` timestamp sensor and `Days Until Next Recharge` sensor,
+  estimated from the days since the last regeneration, the maximum days between
+  recharges and the programmed recharge time. The API does not expose the next
+  regeneration date; the estimate is the latest date the maximum-days limit
+  will force a regeneration, so the device can still regenerate earlier.
+- `Next Recharge` exposes the inputs of the estimate as attributes
+  (`recharge_time`, `max_days_between_recharges`, `days_since_last_recharge`,
+  `days_until` and `source`).
+- Models that expose `next_regen_date_time` (or `next_regen_on_date`) are
+  supported directly: `Next Recharge` and `Days Until Next Recharge` use the
+  device value (`source: device`) and fall back to the maximum-days estimate
+  when it is missing or cannot be parsed (`source: max_days`).
+
+### Changed
+
+- Requires `ecowater-softener-test==2.8.0`, which exposes the programmed
+  recharge time and the device clock.
+- `Maximum Days Between Recharges` is now enabled by default; existing
+  entries where it was disabled by the integration are migrated on upgrade.
+  A sensor disabled by the user on purpose is left untouched.
+
 ## [4.6.1] - 2026-12-11
 
 ### Changed

@@ -73,6 +73,15 @@
       "recharge_status": {
         "name": "Estado de la Recarga"
       },
+      "recharge_time": {
+        "name": "Hora de Recarga"
+      },
+      "next_recharge": {
+        "name": "Próxima Recarga"
+      },
+      "days_until_next_recharge": {
+        "name": "Días hasta la Próxima Recarga"
+      },
       "rock_removed": {
         "name": "Roca Eliminada"
       },

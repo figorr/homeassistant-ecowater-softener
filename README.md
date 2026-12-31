@@ -78,6 +78,9 @@ Entities are created only for the properties your device actually reports, so di
 |---|---|---|
 | Recharge Enabled | - | Whether regeneration is enabled |
 | Recharge Status | - | None, Scheduled or Recharging |
+| Recharge Time | - | Programmed recharge time of day (e.g. `02:00`) |
+| Next Recharge | timestamp | Estimated next regeneration forced by the maximum days setting |
+| Days Until Next Recharge | days | Whole days left until the next forced regeneration |
 | Recharge Time Remaining | s | Seconds left in the current cycle |
 | Valve Position | - | service, fill, brine_slow_rinse, backwash or fast_rinse |
 | Last Recharge | date | Date of the last regeneration |
@@ -98,7 +101,7 @@ Entities are created only for the properties your device actually reports, so di
 
 ### Diagnostic entities
 
-`Days in Operation` and `Error Code` are always available. The following are created **disabled by default** to keep the device page clean; enable the ones you need from the entity settings (`Settings > Devices & Services > Ecowater > device > entity > Enable`):
+`Days in Operation` and `Error Code` are always available. `Maximum Days Between Recharges` is also enabled by default: it is the setting used to estimate **Next Recharge**. The following are created **disabled by default** to keep the device page clean; enable the ones you need from the entity settings (`Settings > Devices & Services > Ecowater > device > entity > Enable`):
 
 - Untreated Water (gal): water that bypassed the softener.
 - Hardness (ppm): configured hardness, converted from the whole grains per gallon reported by the API (same conversion as the app).
@@ -106,7 +109,7 @@ Entities are created only for the properties your device actually reports, so di
 - Efficiency Mode: `efficient`, `auto` or `high_capacity`.
 - Average Exhaustion (%): average share of the capacity used when the softener regenerates. 85 % means it regenerates with about 15 % of the capacity left; a lower value means it regenerates earlier (more safety, more salt).
 - Power Outage Count, Clock Loss Events, Days Since Last Clock Loss and Longest Power Outage.
-- Operating Capacity, Maximum Days Between Recharges, Low Salt Threshold, Iron Level, Flow Monitor Minimum Rate, Flow Monitor Trip Time and Service Reminder Interval.
+- Operating Capacity, Low Salt Threshold, Iron Level, Flow Monitor Minimum Rate, Flow Monitor Trip Time and Service Reminder Interval.
 
 ## Services
 
@@ -140,6 +143,8 @@ tap_action:
 
 ## Understanding the numbers
 
+- **Next Recharge** is the date reported by the device when it exposes `next_regen_date_time` (also accepted as `next_regen_on_date`); otherwise it is an estimate. The eVOLUTION 500 POWER does not expose the next regeneration date; it reports `days_since_last_regen`, the **Maximum Days Between Recharges** setting and the programmed **Recharge Time** (`regen_time_secs`, seconds since local midnight; `7200` means `02:00`). The device increments the days counter once a day at the recharge time and regenerates when it reaches the maximum. The integration uses those values to calculate when the maximum-days limit will force the next regeneration. The softener can still regenerate earlier when its softening capacity runs out, so treat an estimated **Next Recharge** as the latest date it will regenerate, not a fixed appointment. While a regeneration is running, the next one is calculated after the current cycle. The `source` attribute of the sensor is `device` or `max_days`.
+- **Recharge Time** is the programmed time of day, not the duration of the regeneration. The duration observed in a cycle is given by **Recharge Time Remaining** while it runs.
 - **Average Water Used per Weekday** is not the average of the last seven days. The device keeps one average per weekday and updates each value once a week, the day after that weekday. It is a usage pattern, so it can differ from **Average Water Used per Day**, which is the recent daily average.
 - **Hardness** is converted from the whole grains per gallon reported by the API. The display of the softener sets hardness in steps of 10 ppm: 30 ppm is 1.75 grains per gallon, which the API rounds to 2 (40 ppm also rounds to 2), so the configured value cannot be derived. Home Assistant and the app show `2 x 17.118 = 34.2 ppm`, which is an estimate and not necessarily the value on the display.
 - Home Assistant converts gallons and gpm to your unit system, so a metric installation shows litres and litres per minute.

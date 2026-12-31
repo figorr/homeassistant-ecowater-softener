@@ -73,6 +73,15 @@
       "recharge_status": {
         "name": "Recharge Status"
       },
+      "recharge_time": {
+        "name": "Recharge Time"
+      },
+      "next_recharge": {
+        "name": "Next Recharge"
+      },
+      "days_until_next_recharge": {
+        "name": "Days Until Next Recharge"
+      },
       "rock_removed": {
         "name": "Rock Removed"
       },

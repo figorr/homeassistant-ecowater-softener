@@ -18,13 +18,15 @@ _LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-CONFIG_ENTRY_VERSION = 2
+CONFIG_ENTRY_VERSION = 3
 
 MIGRATE_CATEGORIES = {
     "peak_water_flow": EntityCategory.DIAGNOSTIC,
     "salt_type": EntityCategory.DIAGNOSTIC,
     "recharge_end": None,
 }
+
+MIGRATE_ENABLED_SENSORS = ("max_days_between_recharges",)
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
 
@@ -81,14 +83,39 @@ def _async_migrate_entity_categories(registry, serial: str) -> None:
             registry.async_update_entity(entity_id, entity_category=category)
 
 
+def _async_enable_sensors(registry, serial: str) -> None:
+    """Enable sensors that used to be disabled by default.
+
+    Only entries disabled by the integration are enabled; a sensor the user
+    disabled on purpose is left untouched.
+    """
+    for key in MIGRATE_ENABLED_SENSORS:
+        entity_id = registry.async_get_entity_id(
+            "sensor", DOMAIN, f"ecowater_{serial}_{key}"
+        )
+        if entity_id is None:
+            continue
+        entity = registry.async_get(entity_id)
+        if entity is None:
+            continue
+        disabled_by = getattr(entity.disabled_by, "value", entity.disabled_by)
+        if disabled_by == "integration":
+            registry.async_update_entity(entity_id, disabled_by=None)
+            _LOGGER.debug("Enabled %s for existing config entry", entity_id)
+
+
 async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Migrate a config entry created by an older version."""
     if entry.version > CONFIG_ENTRY_VERSION:
         return False
 
-    if entry.version == 1:
+    if entry.version < CONFIG_ENTRY_VERSION:
         serial = entry.data[CONF_DEVICE_SERIAL_NUMBER].lower()
-        _async_migrate_entity_categories(er.async_get(hass), serial)
+        registry = er.async_get(hass)
+        if entry.version == 1:
+            _async_migrate_entity_categories(registry, serial)
+        if entry.version < 3:
+            _async_enable_sensors(registry, serial)
         hass.config_entries.async_update_entry(
             entry, version=CONFIG_ENTRY_VERSION
         )

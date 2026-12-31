@@ -31,7 +31,7 @@ REAUTH_SCHEMA = vol.Schema({vol.Required(CONF_PASSWORD): str})
 class EcowaterConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle the Ecowater config flow."""
 
-    VERSION = 2
+    VERSION = 3
 
     def __init__(self) -> None:
         """Initialize the flow."""

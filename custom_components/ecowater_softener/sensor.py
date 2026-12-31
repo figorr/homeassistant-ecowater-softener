@@ -37,6 +37,7 @@ from .const import (
     DAYS_IN_OPERATION,
     DAYS_SINCE_LAST_TIME_LOSS,
     DAYS_SINCE_RECHARGE,
+    DAYS_UNTIL_NEXT_RECHARGE,
     DAYS_UNTIL_OUT_OF_SALT,
     EFFICIENCY_MODE,
     ERROR_CODE,
@@ -49,6 +50,7 @@ from .const import (
     LONGEST_REC_OUTAGE_MINS,
     LOW_SALT_TRIP_LEVEL_DAYS,
     MAX_DAYS_BETWEEN_RECHARGES,
+    NEXT_RECHARGE,
     OPERATING_CAPACITY_GRAINS,
     OUT_OF_SALT_ON,
     PEAK_WATER_FLOW,
@@ -56,6 +58,7 @@ from .const import (
     RECHARGE_ENABLED,
     RECHARGE_END,
     RECHARGE_STATUS,
+    RECHARGE_TIME,
     RECHARGE_TIME_REMAINING,
     ROCK_REMOVED,
     ROCK_REMOVED_DAILY_AVERAGE,
@@ -77,6 +80,7 @@ from .const import (
 )
 from .coordinator import EcowaterDataCoordinator
 from .entity import EcowaterEntity
+from .recharge import days_until, next_recharge_datetime
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -94,12 +98,14 @@ class EcowaterSensorEntityDescription(SensorEntityDescription):
     ``required_properties`` lists the raw Ayla properties that must all be
     reported by the device for the entity to be created.
     ``required_any_properties`` lists alternatives: at least one of them must be
-    present. Sensors with neither (``status`` and ``last_api_call_successful``)
-    are always created.
+    present. ``required_property_groups`` lists alternative groups: at least one
+    group must have all its properties present. Sensors with none of these
+    (``status`` and ``last_api_call_successful``) are always created.
     """
 
     required_properties: tuple[str, ...] = ()
     required_any_properties: tuple[str, ...] = ()
+    required_property_groups: tuple[tuple[str, ...], ...] = ()
 
 
 SENSOR_TYPES: tuple[EcowaterSensorEntityDescription, ...] = (
@@ -248,6 +254,35 @@ SENSOR_TYPES: tuple[EcowaterSensorEntityDescription, ...] = (
         translation_key="recharge_status",
         icon="mdi:refresh",
         required_properties=("regen_status_enum",),
+    ),
+    EcowaterSensorEntityDescription(
+        key=RECHARGE_TIME,
+        translation_key="recharge_time",
+        icon="mdi:clock-outline",
+        required_properties=("regen_time_secs",),
+    ),
+    EcowaterSensorEntityDescription(
+        key=NEXT_RECHARGE,
+        translation_key="next_recharge",
+        icon="mdi:calendar-clock",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        required_property_groups=(
+            ("next_regen_date_time",),
+            ("next_regen_on_date",),
+            ("days_since_last_regen", "max_days_between_regens", "regen_time_secs"),
+        ),
+    ),
+    EcowaterSensorEntityDescription(
+        key=DAYS_UNTIL_NEXT_RECHARGE,
+        translation_key="days_until_next_recharge",
+        icon="mdi:calendar-arrow-right",
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfTime.DAYS,
+        required_property_groups=(
+            ("next_regen_date_time",),
+            ("next_regen_on_date",),
+            ("days_since_last_regen", "max_days_between_regens", "regen_time_secs"),
+        ),
     ),
     EcowaterSensorEntityDescription(
         key=RECHARGE_TIME_REMAINING,
@@ -401,7 +436,6 @@ SENSOR_TYPES: tuple[EcowaterSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfTime.DAYS,
         entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
         required_properties=("max_days_between_regens",),
     ),
     EcowaterSensorEntityDescription(
@@ -513,6 +547,43 @@ def _recharge_end(device) -> datetime | None:
     return dt_util.utcnow() + timedelta(seconds=seconds)
 
 
+def _next_recharge(device) -> datetime | None:
+    """Return the next regeneration reported by the device or estimated."""
+    reported = device.next_recharge_datetime
+    if reported is not None:
+        if reported.tzinfo is None:
+            reported = reported.replace(tzinfo=dt_util.now().tzinfo)
+        return reported
+
+    device_time_seconds = None
+    current_time = device.current_time
+    if current_time is not None:
+        elapsed = device.property_age("current_time_secs") or 0.0
+        device_time_seconds = int(
+            (
+                current_time.hour * 3600
+                + current_time.minute * 60
+                + current_time.second
+                + elapsed
+            )
+            % 86400
+        )
+    return next_recharge_datetime(
+        now=dt_util.now(),
+        days_since_last_recharge=device.last_recharge_days,
+        max_days_between_recharges=device.max_days_between_recharges,
+        recharge_time_seconds=device.recharge_time_seconds,
+        device_time_seconds=device_time_seconds,
+        recharge_enabled=device.recharge_enabled,
+        recharging=device.recharge_recharging,
+    )
+
+
+def _days_until_next_recharge(device) -> int | None:
+    """Return the whole days left until the next forced regeneration."""
+    return days_until(_next_recharge(device), dt_util.now())
+
+
 def _is_supported(
     device, description: EcowaterSensorEntityDescription
 ) -> bool:
@@ -523,6 +594,11 @@ def _is_supported(
         return False
     if description.required_any_properties and not device.has_any_property(
         *description.required_any_properties
+    ):
+        return False
+    if description.required_property_groups and not any(
+        all(device.has_property(name) for name in group)
+        for group in description.required_property_groups
     ):
         return False
     return True
@@ -567,6 +643,38 @@ class EcowaterSensor(EcowaterEntity, SensorEntity):
     @property
     def native_value(self) -> StateType:
         """Return the current value of the sensor."""
-        if self.entity_description.key == RECHARGE_END:
-            return _recharge_end(self.coordinator.data)
-        return getattr(self.coordinator.data, self.entity_description.key)
+        device = self.coordinator.data
+        key = self.entity_description.key
+        if key == RECHARGE_END:
+            return _recharge_end(device)
+        if key == RECHARGE_TIME:
+            recharge_time = device.recharge_time
+            return None if recharge_time is None else recharge_time.strftime("%H:%M")
+        if key == NEXT_RECHARGE:
+            return _next_recharge(device)
+        if key == DAYS_UNTIL_NEXT_RECHARGE:
+            return _days_until_next_recharge(device)
+        return getattr(device, key)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, object] | None:
+        """Expose the inputs of the next recharge estimate."""
+        if self.entity_description.key != NEXT_RECHARGE:
+            return None
+        device = self.coordinator.data
+        attributes: dict[str, object] = {
+            "source": "device"
+            if device.next_recharge_datetime is not None
+            else "max_days"
+        }
+        recharge_time = device.recharge_time
+        if recharge_time is not None:
+            attributes["recharge_time"] = recharge_time.strftime("%H:%M")
+        if device.max_days_between_recharges is not None:
+            attributes["max_days_between_recharges"] = device.max_days_between_recharges
+        if device.last_recharge_days is not None:
+            attributes["days_since_last_recharge"] = device.last_recharge_days
+        days_left = _days_until_next_recharge(device)
+        if days_left is not None:
+            attributes["days_until"] = days_left
+        return attributes

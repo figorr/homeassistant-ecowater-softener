@@ -73,6 +73,15 @@
       "recharge_status": {
         "name": "Aufladestatus"
       },
+      "recharge_time": {
+        "name": "Aufladezeit"
+      },
+      "next_recharge": {
+        "name": "Nächste Aufladung"
+      },
+      "days_until_next_recharge": {
+        "name": "Tage bis zur nächsten Aufladung"
+      },
       "rock_removed": {
         "name": "Entfernter Stein"
       },
